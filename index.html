@@ -6,45 +6,45 @@
 <title>For My Love ❤️</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
-    background: radial-gradient(circle at center, #180814 0%, #070309 75%, #030105 100%);
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: #08030c;
+    background: radial-gradient(circle at center, #1a0816 0%, #070309 75%, #030105 100%);
     color: #ffe6f0;
     font-family: 'Georgia', serif;
-    height: 100vh;
-    width: 100vw;
     overflow: hidden;
     user-select: none;
-    position: relative;
   }
   canvas {
     position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
     display: block;
     touch-action: none;
+    z-index: 1;
   }
   .music-btn {
     position: fixed;
     top: 18px;
     right: 18px;
     z-index: 20;
-    background: rgba(255, 77, 136, 0.14);
-    border: 1px solid rgba(255, 179, 204, 0.35);
+    background: rgba(255, 77, 136, 0.18);
+    border: 1px solid rgba(255, 179, 204, 0.4);
     color: #ffd6e6;
     padding: 8px 14px;
     border-radius: 999px;
     font-family: system-ui, -apple-system, sans-serif;
     font-size: 13px;
     letter-spacing: 0.5px;
-    backdrop-filter: blur(8px);
     cursor: pointer;
-    transition: all 0.25s ease;
   }
   .music-btn.active {
-    background: rgba(255, 77, 136, 0.32);
+    background: rgba(255, 77, 136, 0.38);
     border-color: #ff80aa;
-    box-shadow: 0 0 16px rgba(255, 77, 136, 0.45);
+    box-shadow: 0 0 16px rgba(255, 77, 136, 0.5);
   }
   .hud {
     position: fixed;
@@ -63,7 +63,7 @@
     font-size: clamp(16px, 4.2vw, 22px);
     font-style: italic;
     color: #ffe0ec;
-    text-shadow: 0 0 14px rgba(255, 77, 136, 0.75);
+    text-shadow: 0 0 14px rgba(255, 77, 136, 0.8);
     min-height: 54px;
     display: flex;
     align-items: center;
@@ -78,15 +78,15 @@
   .hint {
     margin-top: 10px;
     font-family: system-ui, -apple-system, sans-serif;
-    font-size: 12px;
+    font-size: 11px;
     letter-spacing: 1.5px;
     text-transform: uppercase;
-    color: rgba(255, 182, 208, 0.65);
+    color: rgba(255, 182, 208, 0.7);
   }
   .charge-bar-wrap {
     width: 150px;
     height: 3px;
-    background: rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.15);
     border-radius: 4px;
     margin-top: 8px;
     overflow: hidden;
@@ -95,15 +95,12 @@
     height: 100%;
     width: 0%;
     background: linear-gradient(90deg, #ff4d88, #ffd27d);
-    transition: width 0.05s linear;
   }
-  /* Secret Love Letter Modal */
   .letter-overlay {
     position: fixed;
     inset: 0;
     z-index: 30;
-    background: rgba(5, 2, 8, 0.78);
-    backdrop-filter: blur(10px);
+    background: rgba(5, 2, 8, 0.82);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -117,16 +114,16 @@
     pointer-events: auto;
   }
   .letter-card {
-    background: linear-gradient(145deg, rgba(38, 12, 28, 0.95), rgba(18, 6, 15, 0.98));
-    border: 1px solid rgba(255, 179, 204, 0.4);
-    box-shadow: 0 20px 60px rgba(255, 45, 115, 0.35);
+    background: linear-gradient(145deg, #260c1c, #12060f);
+    border: 1px solid rgba(255, 179, 204, 0.45);
+    box-shadow: 0 20px 60px rgba(255, 45, 115, 0.4);
     border-radius: 20px;
     padding: 30px 26px;
     max-width: 420px;
     width: 100%;
     text-align: center;
     transform: scale(0.92);
-    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.45s ease;
   }
   .letter-overlay.open .letter-card {
     transform: scale(1);
@@ -153,14 +150,12 @@
     font-size: 13px;
     letter-spacing: 1px;
     cursor: pointer;
-    box-shadow: 0 6px 20px rgba(255, 77, 136, 0.4);
   }
 </style>
 </head>
 <body>
 
 <canvas id="scene"></canvas>
-
 <button class="music-btn" id="musicBtn">♪ Play Melody</button>
 
 <div class="hud">
@@ -180,9 +175,221 @@
 </div>
 
 <script>
-// ================= CUSTOMIZE YOUR NOTES HERE =================
-const loveNotes = [
-  "I love you in every universe ❤️",
-  "Your smile instantly fixes my worst days ✨",
-  "Every moment with you feels like my favorite memory 💫",
-  "You are
+window.addEventListener('DOMContentLoaded', () => {
+  const loveNotes = [
+    "I love you in every universe ❤️",
+    "Your smile instantly fixes my worst days ✨",
+    "Every moment with you feels like my favorite memory 💫",
+    "You are my peace, my chaos, and my home 🌸",
+    "I still get butterflies every time I see you 🦋",
+    "I love you — today, tomorrow, and always 💖"
+  ];
+
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  let W = window.innerWidth || document.documentElement.clientWidth || 360;
+  let H = window.innerHeight || document.documentElement.clientHeight || 640;
+
+  function syncSize() {
+    const curW = window.innerWidth || document.documentElement.clientWidth || 360;
+    const curH = window.innerHeight || document.documentElement.clientHeight || 640;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (canvas.width !== Math.floor(curW * dpr) || canvas.height !== Math.floor(curH * dpr)) {
+      W = curW;
+      H = curH;
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+  }
+  syncSize();
+  window.addEventListener('resize', syncSize);
+
+  // Normalized stars (0..1) so they never clump at (0,0)
+  const stars = Array.from({ length: 130 }, () => ({
+    nx: Math.random(),
+    ny: Math.random(),
+    r: Math.random() * 1.5 + 0.5,
+    phase: Math.random() * Math.PI * 2,
+    speed: Math.random() * 0.02 + 0.008
+  }));
+
+  const shootingStars = [];
+  function spawnShootingStar() {
+    shootingStars.push({
+      x: Math.random() * W * 0.8,
+      y: Math.random() * H * 0.35,
+      vx: Math.random() * 7 + 6,
+      vy: Math.random() * 3 + 2,
+      life: 1
+    });
+  }
+
+  const palette = ['#ff2a6d', '#ff5e99', '#ff85b3', '#ffb3cc', '#ffd27d'];
+  const particles = [];
+  for (let i = 0; i < 1300; i++) {
+    const t = Math.random() * Math.PI * 2;
+    const spread = Math.pow(Math.random(), 0.35);
+    const hx = 16 * Math.pow(Math.sin(t), 3);
+    const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+    const zThickness = (1 - spread * 0.65) * 9;
+    const hz = (Math.random() - 0.5) * 2 * zThickness;
+
+    particles.push({
+      bx: hx * spread,
+      by: hy * spread,
+      bz: hz,
+      size: Math.random() * 2.2 + 0.9,
+      color: palette[Math.floor(Math.random() * palette.length)]
+    });
+  }
+
+  const floatingHearts = [];
+  function burstHearts(cx, cy) {
+    for (let i = 0; i < 16; i++) {
+      const angle = (Math.PI * 2 * i) / 16 + (Math.random() - 0.5) * 0.3;
+      const speed = Math.random() * 3.2 + 1.5;
+      floatingHearts.push({
+        x: cx,
+        y: cy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 1.2,
+        size: Math.random() * 10 + 12,
+        alpha: 1,
+        char: Math.random() > 0.3 ? '❤️' : '✨'
+      });
+    }
+  }
+
+  let rotY = 0;
+  let rotX = 0.08;
+  let targetVelY = 0.008;
+  let isDragging = false;
+  let isHolding = false;
+  let holdCharge = 0;
+  let downX = 0, downY = 0, downTime = 0;
+  let noteIdx = 0;
+
+  const noteEl = document.getElementById('loveNote');
+  const chargeBar = document.getElementById('chargeBar');
+  const letterOverlay = document.getElementById('letterOverlay');
+
+  function nextNote() {
+    noteIdx = (noteIdx + 1) % loveNotes.length;
+    noteEl.classList.add('fade');
+    setTimeout(() => {
+      noteEl.textContent = loveNotes[noteIdx];
+      noteEl.classList.remove('fade');
+    }, 260);
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    isDragging = true;
+    isHolding = true;
+    downX = e.clientX;
+    downY = e.clientY;
+    downTime = Date.now();
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    if (!isDragging) return;
+    const dx = e.clientX - downX;
+    const dy = e.clientY - downY;
+    if (Math.hypot(dx, dy) > 8) isHolding = false;
+    rotY += dx * 0.007;
+    rotX = Math.max(-0.6, Math.min(0.6, rotX + dy * 0.005));
+    targetVelY = dx * 0.0012;
+    downX = e.clientX;
+    downY = e.clientY;
+  });
+
+  window.addEventListener('pointerup', (e) => {
+    if (isDragging && Date.now() - downTime < 260 && isHolding) {
+      burstHearts(e.clientX, e.clientY);
+      nextNote();
+    }
+    isDragging = false;
+    isHolding = false;
+  });
+
+  document.getElementById('closeLetter').addEventListener('click', () => {
+    letterOverlay.classList.remove('open');
+    holdCharge = 0;
+    chargeBar.style.width = '0%';
+  });
+
+  let audioCtx = null;
+  let musicPlaying = false;
+  let melodyTimer = null;
+  const musicBtn = document.getElementById('musicBtn');
+  const notesSeq = [
+    349.23, 440.00, 523.25, 659.25,
+    329.63, 392.00, 493.88, 587.33,
+    293.66, 349.23, 440.00, 523.25,
+    261.63, 329.63, 392.00, 493.88
+  ];
+  let step = 0;
+
+  function playPianoNote(freq) {
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(0.09, now + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.8);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(now);
+    osc.stop(now + 1.85);
+  }
+
+  musicBtn.addEventListener('click', () => {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    musicPlaying = !musicPlaying;
+    if (musicPlaying) {
+      musicBtn.textContent = '❚❚ Pause Melody';
+      musicBtn.classList.add('active');
+      playPianoNote(notesSeq[step++ % notesSeq.length]);
+      melodyTimer = setInterval(() => {
+        playPianoNote(notesSeq[step++ % notesSeq.length]);
+      }, 520);
+    } else {
+      musicBtn.textContent = '♪ Play Melody';
+      musicBtn.classList.remove('active');
+      clearInterval(melodyTimer);
+    }
+  });
+
+  function animate() {
+    syncSize();
+    ctx.clearRect(0, 0, W, H);
+
+    for (const s of stars) {
+      s.phase += s.speed;
+      const alpha = 0.3 + 0.55 * Math.sin(s.phase);
+      ctx.fillStyle = `rgba(255, 230, 242, ${alpha})`;
+      ctx.beginPath();
+      ctx.arc(s.nx * W, s.ny * H, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    if (Math.random() < 0.008 && shootingStars.length < 2) spawnShootingStar();
+    for (let i = shootingStars.length - 1; i >= 0; i--) {
+      const ss = shootingStars[i];
+      ss.x += ss.vx;
+      ss.y += ss.vy;
+      ss.life -= 0.022;
+      if (ss.life <= 0) {
+        shootingStars.splice(i, 1);
+        continue;
+      }
+      const grad = ctx.createLinearGradient(ss.x, ss.y, ss.x - ss.vx * 6, ss.y - ss.vy * 6);
+      grad.addColorStop(0, `rgba(255, 220, 235, ${ss.life})`);
+      grad.addColorStop(1, 'rgba(255, 220, 235, 0)');
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>For My Love ❤️</title>
+<title>For Riya ❤️</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -24,6 +24,18 @@
     touch-action: none;
     z-index: 1;
   }
+  .top-badge {
+    position: fixed;
+    top: 22px;
+    left: 20px;
+    z-index: 20;
+    font-size: 14px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(255, 194, 217, 0.8);
+    text-shadow: 0 0 10px rgba(255, 77, 136, 0.6);
+    pointer-events: none;
+  }
   .music-btn {
     position: fixed;
     top: 18px;
@@ -37,6 +49,7 @@
     font-family: system-ui, -apple-system, sans-serif;
     font-size: 13px;
     cursor: pointer;
+    transition: all 0.25s ease;
   }
   .music-btn.active {
     background: rgba(255, 77, 136, 0.4);
@@ -61,11 +74,11 @@
     font-style: italic;
     color: #ffe0ec;
     text-shadow: 0 0 14px rgba(255, 77, 136, 0.8);
-    min-height: 54px;
+    min-height: 58px;
     display: flex;
     align-items: center;
     justify-content: center;
-    max-width: 520px;
+    max-width: 540px;
     transition: opacity 0.35s ease, transform 0.35s ease;
   }
   .love-note.fade {
@@ -126,14 +139,14 @@
     transform: scale(1);
   }
   .letter-card h2 {
-    font-size: 22px;
+    font-size: 23px;
     color: #ffb3cc;
     margin-bottom: 14px;
     font-weight: normal;
   }
   .letter-card p {
     font-size: 15.5px;
-    line-height: 1.65;
+    line-height: 1.68;
     color: #f7dce6;
     margin-bottom: 22px;
   }
@@ -147,38 +160,54 @@
     font-size: 13px;
     letter-spacing: 1px;
     cursor: pointer;
+    box-shadow: 0 6px 20px rgba(255, 77, 136, 0.4);
   }
 </style>
 </head>
 <body>
 
 <canvas id="scene"></canvas>
+<div class="top-badge">For Riya ✨</div>
 <button class="music-btn" id="musicBtn">♪ Play Melody</button>
 
 <div class="hud">
-  <div class="love-note" id="loveNote">I love you in every universe ❤️</div>
+  <div class="love-note" id="loveNote">Riya, you are my favorite part of every single day ❤️</div>
   <div class="hint">Drag to spin • Tap for notes • Hold to unlock secret</div>
   <div class="charge-bar-wrap"><div class="charge-bar" id="chargeBar"></div></div>
 </div>
 
 <div class="letter-overlay" id="letterOverlay">
   <div class="letter-card">
-    <h2>My Favorite Person ✨</h2>
+    <h2>Dearest Riya ✨</h2>
     <p>
-      Out of every moment, every place, and every possible timeline, finding you is still my favorite thing that ever happened to me. Thank you for your smile, your warmth, and for making ordinary days feel unforgettable.
+      Out of every moment, every place, and every possible timeline, meeting you is still my favorite thing that has ever happened to me. Thank you for your laugh, your kindness, and for turning ordinary days into memories I never want to forget.
     </p>
-    <button class="close-btn" id="closeLetter">Keep Forever ❤️</button>
+    <button class="close-btn" id="closeLetter">Yours Always ❤️</button>
   </div>
 </div>
 
 <script>
 const loveNotes = [
-  "I love you in every universe ❤️",
-  "Your smile instantly fixes my worst days ✨",
-  "Every moment with you feels like my favorite memory 💫",
-  "You are my peace, my chaos, and my home 🌸",
-  "I still get butterflies every time I see you 🦋",
-  "I love you — today, tomorrow, and always 💖"
+  "Riya, you are my favorite part of every single day ❤️",
+  "One smile from you, Riya, is enough to fix my entire week ✨",
+  "Everything feels calmer and brighter the moment I’m with you 💫",
+  "Riya, you have the prettiest laugh I have ever heard 🌸",
+  "Out of everyone in this world, my heart still picks you every time 🦋",
+  "Life got a hundred times better the day you walked into it, Riya 💖",
+  "You make even the simplest moments feel unforgettable 🌙",
+  "Riya, you are my safe place, my best friend, and my favorite distraction 🫶",
+  "Every song makes a little more sense since I met you 🎶❤️",
+  "I love the way your eyes light up when you talk about things you love ✨",
+  "Riya, you deserve every bit of happiness this universe has to offer 🌹",
+  "No matter how chaotic the day is, talking to you brings instant peace ☀️",
+  "You’re effortlessly special in ways you don’t even realize, Riya 💎",
+  "Every memory with you already feels like one I’ll cherish forever 📸💕",
+  "Riya, being around you feels like home 🤍",
+  "I still catch myself smiling randomly just thinking about you 🌷",
+  "You’re the best decision my heart ever made, Riya 🔥❤️",
+  "Here’s to a thousand more late-night talks, laughs, and adventures together ✈️💫",
+  "Riya, you are genuinely one of one — nobody even comes close 👑✨",
+  "I love you endlessly, Riya — today, tomorrow, and always ❤️"
 ];
 
 const canvas = document.getElementById("scene");

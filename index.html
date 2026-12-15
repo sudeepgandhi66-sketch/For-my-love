@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For My Love ❤️</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background-color: #08050a;
+    color: #ff4d88;
+    font-family: 'Courier New', Courier, monospace;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    overflow: hidden;
+    user-select: none;
+  }
+  #heart {
+    font-size: clamp(7px, 1.8vw, 13px);
+    line-height: 1.1;
+    white-space: pre;
+    text-align: center;
+    text-shadow: 0 0 8px rgba(255, 77, 136, 0.7), 0 0 20px rgba(255, 26, 102, 0.4);
+    transition: transform 0.2s ease;
+    cursor: pointer;
+  }
+  #heart:active {
+    transform: scale(1.08);
+  }
+  .caption {
+    margin-top: 20px;
+    font-size: clamp(14px, 3vw, 18px);
+    color: #ffb3cc;
+    letter-spacing: 2px;
+    text-align: center;
+    padding: 0 16px;
+    text-shadow: 0 0 10px rgba(255, 179, 204, 0.5);
+  }
+</style>
+</head>
+<body>
+
+<pre id="heart"></pre>
+<div class="caption">I love you in every language ❤️</div>
+
+<script>
+const phrases = [
+  "I love you", "Te amo", "Je t'aime", "Ich liebe dich", "Ti amo",
+  "Eu te amo", "愛してる", "사랑해", "我爱你", "Я тебя люблю",
+  "أحبك", "मैं तुमसे प्यार करता हूँ", "मी तुझ्यावर प्रेम करतो", "Seni seviyorum",
+  "Ik hou van jou", "Jag älskar dig", "Kocham Cię", "Σ'αγαπώ",
+  "Anh yêu em", "ฉันรักคุณ", "Aku cinta kamu", "Mahal kita"
+];
+
+const heartEl = document.getElementById('heart');
+const width = 68;
+const height = 34;
+let offset = 0;
+
+function renderHeart() {
+  const t = Date.now() * 0.004;
+  // Subtle heartbeat pulse scale
+  const beat = 1 + 0.06 * Math.pow(Math.sin(t), 4);
+  
+  const stream = phrases.join(" • ") + " • ";
+  let charIndex = Math.floor(offset);
+  let output = "";
+
+  for (let y = 0; y < height; y++) {
+    let line = "";
+    for (let x = 0; x < width; x++) {
+      // Normalize coordinates to heart equation space
+      const nx = ((x - width / 2) / (width * 0.42)) / beat;
+      const ny = -((y - height / 2 + 2) / (height * 0.42)) / beat;
+
+      // Heart formula: (x^2 + y^2 - 1)^3 - x^2 * y^3 <= 0
+      const eq = Math.pow(nx * nx + ny * ny - 1, 3) - (nx * nx * Math.pow(ny, 3));
+
+      if (eq <= 0) {
+        line += stream[charIndex % stream.length];
+        charIndex++;
+      } else {
+        line += " ";
+      }
+    }
+    output += line + "\n";
+  }
+
+  heartEl.textContent = output;
+  offset += 0.35; // Controls text scroll speed inside the heart
+  requestAnimationFrame(renderHeart);
+}
+
+renderHeart();
+</script>
+</body>
+</html>

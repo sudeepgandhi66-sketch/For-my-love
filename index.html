@@ -2,117 +2,187 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>For My Love ❤️</title>
 <style>
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
-    background-color: #08050a;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    min-height: 100vh;
+    background: radial-gradient(circle at center, #180814 0%, #070309 75%, #030105 100%);
+    color: #ffe6f0;
+    font-family: 'Georgia', serif;
+    height: 100vh;
+    width: 100vw;
     overflow: hidden;
     user-select: none;
+    position: relative;
   }
   canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     display: block;
-    max-width: 96vw;
-    height: auto;
-    cursor: pointer;
+    touch-action: none;
   }
-  .caption {
-    margin-top: 18px;
-    font-family: 'Courier New', Courier, monospace;
-    font-size: clamp(14px, 3.5vw, 18px);
-    color: #ffb3cc;
-    letter-spacing: 2px;
+  .music-btn {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 20;
+    background: rgba(255, 77, 136, 0.14);
+    border: 1px solid rgba(255, 179, 204, 0.35);
+    color: #ffd6e6;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    backdrop-filter: blur(8px);
+    cursor: pointer;
+    transition: all 0.25s ease;
+  }
+  .music-btn.active {
+    background: rgba(255, 77, 136, 0.32);
+    border-color: #ff80aa;
+    box-shadow: 0 0 16px rgba(255, 77, 136, 0.45);
+  }
+  .hud {
+    position: fixed;
+    bottom: 28px;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 22px;
+    pointer-events: none;
     text-align: center;
-    padding: 0 16px;
-    text-shadow: 0 0 8px rgba(255, 179, 204, 0.5);
+  }
+  .love-note {
+    font-size: clamp(16px, 4.2vw, 22px);
+    font-style: italic;
+    color: #ffe0ec;
+    text-shadow: 0 0 14px rgba(255, 77, 136, 0.75);
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 520px;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  .love-note.fade {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  .hint {
+    margin-top: 10px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: rgba(255, 182, 208, 0.65);
+  }
+  .charge-bar-wrap {
+    width: 150px;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 4px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+  .charge-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ff4d88, #ffd27d);
+    transition: width 0.05s linear;
+  }
+  /* Secret Love Letter Modal */
+  .letter-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: rgba(5, 2, 8, 0.78);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.45s ease;
+  }
+  .letter-overlay.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .letter-card {
+    background: linear-gradient(145deg, rgba(38, 12, 28, 0.95), rgba(18, 6, 15, 0.98));
+    border: 1px solid rgba(255, 179, 204, 0.4);
+    box-shadow: 0 20px 60px rgba(255, 45, 115, 0.35);
+    border-radius: 20px;
+    padding: 30px 26px;
+    max-width: 420px;
+    width: 100%;
+    text-align: center;
+    transform: scale(0.92);
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .letter-overlay.open .letter-card {
+    transform: scale(1);
+  }
+  .letter-card h2 {
+    font-size: 22px;
+    color: #ffb3cc;
+    margin-bottom: 14px;
+    font-weight: normal;
+  }
+  .letter-card p {
+    font-size: 15.5px;
+    line-height: 1.65;
+    color: #f7dce6;
+    margin-bottom: 22px;
+  }
+  .close-btn {
+    background: linear-gradient(135deg, #ff4d88, #d62463);
+    border: none;
+    color: #fff;
+    padding: 10px 24px;
+    border-radius: 999px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(255, 77, 136, 0.4);
   }
 </style>
 </head>
 <body>
 
-<canvas id="heartCanvas"></canvas>
-<div class="caption">I love you in every language ❤️</div>
+<canvas id="scene"></canvas>
+
+<button class="music-btn" id="musicBtn">♪ Play Melody</button>
+
+<div class="hud">
+  <div class="love-note" id="loveNote">I love you in every universe ❤️</div>
+  <div class="hint">Drag to spin • Tap for notes • Hold to unlock secret</div>
+  <div class="charge-bar-wrap"><div class="charge-bar" id="chargeBar"></div></div>
+</div>
+
+<div class="letter-overlay" id="letterOverlay">
+  <div class="letter-card">
+    <h2>My Favorite Person ✨</h2>
+    <p>
+      Out of every moment, every place, and every possible timeline, finding you is still my favorite thing that ever happened to me. Thank you for your smile, your warmth, and for making ordinary days feel unforgettable.
+    </p>
+    <button class="close-btn" id="closeLetter">Keep Forever ❤️</button>
+  </div>
+</div>
 
 <script>
-const phrases = [
-  "I love you", "Te amo", "Je t'aime", "Ich liebe dich", "Ti amo",
-  "Eu te amo", "愛してる", "사랑해", "我爱你", "Я тебя люблю",
-  "أحبك", "मैं तुमसे प्यार करता हूँ", "मी तुझ्यावर प्रेम करतो", "Seni seviyorum",
-  "Ik hou van jou", "Jag älskar dig", "Kocham Cię", "Σ'αγαπώ",
-  "Anh yêu em", "ฉันรักคุณ", "Aku cinta kamu", "Mahal kita"
-];
-
-const stream = phrases.join("   •   ") + "   •   ";
-const canvas = document.getElementById('heartCanvas');
-const ctx = canvas.getContext('2d');
-
-const cols = 64;
-const rows = 32;
-const cellW = 11;
-const cellH = 16;
-const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-canvas.width = cols * cellW * dpr;
-canvas.height = rows * cellH * dpr;
-ctx.scale(dpr, dpr);
-
-const grid = [];
-for (let y = 0; y < rows; y++) {
-  for (let x = 0; x < cols; x++) {
-    grid.push({
-      x,
-      y,
-      nx: (x - cols / 2) / (cols * 0.42),
-      ny: -((y - rows / 2 + 2) / (rows * 0.42))
-    });
-  }
-}
-
-let offset = 0;
-let pulseBoost = 0;
-
-canvas.addEventListener('pointerdown', () => {
-  pulseBoost = 0.12;
-});
-
-function render() {
-  // Slower, gentle heartbeat rhythm
-  const t = Date.now() * 0.0022;
-  pulseBoost *= 0.92;
-  const beat = 1 + 0.045 * Math.pow(Math.sin(t), 4) + pulseBoost;
-  const invBeat = 1 / beat;
-
-  ctx.clearRect(0, 0, cols * cellW, rows * cellH);
-  ctx.font = 'bold 12px "Courier New", Courier, monospace';
-  ctx.fillStyle = '#ff4d88';
-  ctx.textBaseline = 'top';
-
-  let charIndex = Math.floor(offset);
-
-  for (let i = 0; i < grid.length; i++) {
-    const cell = grid[i];
-    const nx = cell.nx * invBeat;
-    const ny = cell.ny * invBeat;
-    const a = nx * nx + ny * ny - 1;
-
-    if (a * a * a - nx * nx * ny * ny * ny <= 0) {
-      ctx.fillText(stream[charIndex % stream.length], cell.x * cellW, cell.y * cellH);
-      charIndex++;
-    }
-  }
-
-  // Slow, readable scroll speed (adjust 0.06 higher/lower if needed)
-  offset += 0.06;
-  requestAnimationFrame(render);
-}
-
-render();
-</script>
-</body>
-</html>
+// ================= CUSTOMIZE YOUR NOTES HERE =================
+const loveNotes = [
+  "I love you in every universe ❤️",
+  "Your smile instantly fixes my worst days ✨",
+  "Every moment with you feels like my favorite memory 💫",
+  "You are

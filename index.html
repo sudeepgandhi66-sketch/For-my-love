@@ -19,10 +19,11 @@
   canvas {
     display: block;
     max-width: 96vw;
+    height: auto;
     cursor: pointer;
   }
   .caption {
-    margin-top: 16px;
+    margin-top: 18px;
     font-family: 'Courier New', Courier, monospace;
     font-size: clamp(14px, 3.5vw, 18px);
     color: #ffb3cc;
@@ -47,23 +48,20 @@ const phrases = [
   "Anh yêu em", "ฉันรักคุณ", "Aku cinta kamu", "Mahal kita"
 ];
 
-const stream = phrases.join(" • ") + " • ";
+const stream = phrases.join("   •   ") + "   •   ";
 const canvas = document.getElementById('heartCanvas');
 const ctx = canvas.getContext('2d');
 
 const cols = 64;
 const rows = 32;
-const cellW = 10;
-const cellH = 15;
+const cellW = 11;
+const cellH = 16;
 const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
 canvas.width = cols * cellW * dpr;
 canvas.height = rows * cellH * dpr;
-canvas.style.width = (cols * cellW) + 'px';
-canvas.style.height = (rows * cellH) + 'px';
 ctx.scale(dpr, dpr);
 
-// Precompute static grid coordinates once instead of inside the animation loop
 const grid = [];
 for (let y = 0; y < rows; y++) {
   for (let x = 0; x < cols; x++) {
@@ -80,13 +78,14 @@ let offset = 0;
 let pulseBoost = 0;
 
 canvas.addEventListener('pointerdown', () => {
-  pulseBoost = 0.14;
+  pulseBoost = 0.12;
 });
 
 function render() {
-  const t = Date.now() * 0.004;
-  pulseBoost *= 0.9;
-  const beat = 1 + 0.06 * Math.pow(Math.sin(t), 4) + pulseBoost;
+  // Slower, gentle heartbeat rhythm
+  const t = Date.now() * 0.0022;
+  pulseBoost *= 0.92;
+  const beat = 1 + 0.045 * Math.pow(Math.sin(t), 4) + pulseBoost;
   const invBeat = 1 / beat;
 
   ctx.clearRect(0, 0, cols * cellW, rows * cellH);
@@ -108,7 +107,8 @@ function render() {
     }
   }
 
-  offset += 0.35;
+  // Slow, readable scroll speed (adjust 0.06 higher/lower if needed)
+  offset += 0.06;
   requestAnimationFrame(render);
 }
 
